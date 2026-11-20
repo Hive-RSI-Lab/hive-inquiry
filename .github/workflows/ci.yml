@@ -1,0 +1,37 @@
+name: ci
+# inquiry's own tests: stdlib Python plus poppler-utils (pdftotext, pdftoppm) and curl. They are
+# offline: every document is a small PDF the tests write themselves, and every "website" is a
+# local server on 127.0.0.1 that the tests start.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: poppler
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: tests
+        shell: bash
+        run: |
+          python3 --version
+          python3 -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/check.log"
+          test "${PIPESTATUS[0]}" = 0
+      - name: name the failing cases
+        if: failure()
+        shell: bash
+        run: |
+          grep -a -E '^(FAIL|ERROR|Traceback|[A-Za-z]*Error)' "$RUNNER_TEMP/check.log" | head -20 | while IFS= read -r l; do
+            echo "::error::${l:0:400}"
+          done

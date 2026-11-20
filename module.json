@@ -1,0 +1,1 @@
+{"name": "inquiry", "description": "Gather a document corpus (the DOJ Epstein Library, a list of PDF links, or a folder), search it with page-level citations, and keep a store of sourced facts with quote checks, reading confidence, open questions and a people registry that numbers victims.", "kind": "tool", "bin": {"inquiry": "inquiry.py"}}
