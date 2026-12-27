@@ -1,5 +1,7 @@
 # inquiry
 
+A module for [the Hive](https://github.com/ihsan-sa/hive), open-source software that runs a team of AI agents on your own computer.
+
 Tools for a document investigation: gather a corpus of PDFs, search it with page-level
 citations, and keep a store of **sourced facts**. Each fact has a quote the tool has checked
 against the page, says how it was read, and carries a reading confidence. The store also holds
